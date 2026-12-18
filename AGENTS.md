@@ -53,7 +53,7 @@ Never modify `assignments/`, `policy/`, or this file. Student work belongs in `s
 
 ## Folder contract
 
-- `assignments/` — the eleven assignments, read-only
+- `assignments/` — the twelve assignments, read-only
 - `data/processed/` — prepared datasets, already built
 - `scripts/` — data preparation and the submission checker
 - `submissions/` — student work, one folder per assignment

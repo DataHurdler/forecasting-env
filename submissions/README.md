@@ -7,8 +7,8 @@ Your work goes here, one folder per assignment.
 `<assignment>_<yourname>/` — using the assignment's own name:
 
 ```
-hw01_part1_jsmith/    hw02_jsmith/       hw05_part3_jsmith/
-hw01_part2_jsmith/    hw03_jsmith/       hw06_part1_jsmith/
+hw01_part1_jsmith/    hw03_part1_jsmith/    hw05_part3_jsmith/
+hw01_part2_jsmith/    hw03_part2_jsmith/    hw06_part1_jsmith/
 ```
 
 The assignment names itself at the top of its file. Use that exactly, or the grading script will

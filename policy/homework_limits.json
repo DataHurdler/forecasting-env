@@ -17,8 +17,11 @@
     "hw02": {
       "max_prompts": 10
     },
-    "hw03": {
-      "max_prompts": 12
+    "hw03_part1": {
+      "max_prompts": 5
+    },
+    "hw03_part2": {
+      "max_prompts": 8
     },
     "hw04": {
       "max_prompts": 12

@@ -1,6 +1,6 @@
 # Assignments
 
-The eleven homework assignments, as Quarto (`.qmd`) files.
+The twelve homework assignments, as Quarto (`.qmd`) files.
 
 **Do not edit these in place.** Copy the one you are working on into your own submission folder:
 
