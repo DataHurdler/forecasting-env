@@ -21,6 +21,9 @@ env/
 .idea/
 .Rhistory
 
+# Your own copies of the labs (see labs/README.md)
+my_labs/
+
 # Data artifacts
 data/raw/*
 !data/raw/.gitkeep

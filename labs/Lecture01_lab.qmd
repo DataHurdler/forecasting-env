@@ -1,0 +1,300 @@
+---
+title: "Lab 1: Benchmarks and Exponential Smoothing"
+subtitle: "ECON 8310: Business Forecasting — University of Nebraska at Omaha"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 2
+    number-sections: false
+    code-fold: false
+    self-contained: true
+    include-in-header:
+      text: "<style>.cell-output-display img { max-width: 100%; height: auto; }</style>"
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# What we are doing
+
+Lecture 1 made a claim that sounded like housekeeping: **always beat a benchmark first**. In
+this lab you test that claim on two real Walmart series from the same store. A model beats the
+benchmark on the first one, and the benchmark beats the same model on the second.
+
+The business question: you are forecasting weekly HOUSEHOLD-goods demand at store TX_1 to set
+inventory a year out. Which method should you actually ship?
+
+**Suggested time:** ~35 minutes · **You will need:** `pandas`, `numpy`, `matplotlib`, `statsmodels`, and
+`data/processed/m5_weekly.csv` (run `python scripts/prep_m5.py` if it is missing).
+
+---
+
+# Setup
+
+Nothing to fill in here. Run it and move on.
+
+```{python}
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from statsmodels.tsa.holtwinters import ExponentialSmoothing, SimpleExpSmoothing, Holt
+import warnings
+warnings.filterwarnings('ignore')
+
+from pathlib import Path
+
+def data_path(name):
+    """Find the processed data file whether you render from the repo root or from
+    this file's own folder."""
+    for base in (Path.cwd(), *Path.cwd().parents):
+        p = base / "data" / "processed" / name
+        if p.exists():
+            return p
+    raise FileNotFoundError(
+        f"Could not find data/processed/{name}. "
+        "Run `python scripts/prep_m5.py` from the repository root first."
+    )
+
+weekly = pd.read_csv(data_path("m5_weekly.csv"), parse_dates=["week_start"])
+
+def get_series(store, cat):
+    return (weekly[(weekly.store_id == store) & (weekly.cat_id == cat)]
+            .set_index("week_start")["units"].sort_index().astype(float))
+
+y = get_series("TX_1", "HOUSEHOLD")
+
+N_TEST = 52
+train, test = y.iloc[:-N_TEST], y.iloc[-N_TEST:]
+print(f"{len(y)} weeks total — train {len(train)}, test {len(test)}")
+```
+
+---
+
+# Step 1 — Look at it first
+
+Never fit anything before you have seen the series.
+
+```{python}
+fig, ax = plt.subplots(figsize=(11, 3.5))
+ax.plot(train.index, train.values, label="train", lw=1.4)
+ax.plot(test.index, test.values, label="test (held out)", lw=1.4)
+ax.set_ylabel("units / week"); ax.set_title("TX_1 HOUSEHOLD")
+ax.legend(); plt.tight_layout()
+```
+
+**Notice:** the series roughly doubles over five years, and the level is still moving at the
+end.
+
+---
+
+# Step 2 — Establish the benchmark
+
+Before any model, the thing to beat. **Seasonal naive** says that each week will look like the same
+week one year earlier.
+
+```{python}
+def rmse(actual, pred):
+    return float(np.sqrt(np.mean((np.asarray(actual) - np.asarray(pred)) ** 2)))
+
+def mae(actual, pred):
+    return float(np.mean(np.abs(np.asarray(actual) - np.asarray(pred))))
+
+seasonal_naive = y.shift(52).iloc[-N_TEST:].values
+
+results = {"Seasonal naive": (rmse(test, seasonal_naive), mae(test, seasonal_naive))}
+print(f"Seasonal naive  RMSE {results['Seasonal naive'][0]:,.0f}")
+```
+
+**Your turn:** before running anything else, write down a number: what RMSE do you think a
+proper exponential smoothing model will get? You will check it in Step 4.
+
+---
+
+# Step 3 — Fit the three models
+
+All three models come straight from Lecture 1. Run this, then **predict the ordering before you
+look at Step 4** and write your guess down.
+
+```{python}
+# SES: level only.
+ses_fit = SimpleExpSmoothing(train, initialization_method="estimated").fit()
+results["SES"] = (rmse(test, ses_fit.forecast(N_TEST)),
+                  mae(test, ses_fit.forecast(N_TEST)))
+
+# Holt: level + trend. Undamped for now; we come back to damping in Step 5.
+holt_fit = Holt(train, initialization_method="estimated").fit()
+results["Holt"] = (rmse(test, holt_fit.forecast(N_TEST)),
+                   mae(test, holt_fit.forecast(N_TEST)))
+
+# Holt-Winters: level + trend + seasonality, additive, period 52.
+hw_fit = ExponentialSmoothing(train, trend="add",
+                              seasonal="add", seasonal_periods=52,
+                              initialization_method="estimated").fit()
+results["Holt-Winters"] = (rmse(test, hw_fit.forecast(N_TEST)),
+                           mae(test, hw_fit.forecast(N_TEST)))
+```
+
+::: {.callout-note}
+## One constraint to respect
+
+Holt-Winters must estimate a seasonal index for each of the 52 weeks, and it needs **two full
+cycles**, or 104 observations, to initialize. You have 225 training weeks, so you are fine here.
+You will not always be.
+:::
+
+::: {.callout-note}
+## Where a model starts
+
+A smoothing model updates last week's level, so in week 1 it needs a level to start from, and Holt
+needs a slope too. `initialization_method="estimated"` picks those starting values the way it picks
+$\alpha$: whichever values give the smallest one-week-ahead errors over the training weeks.
+
+Write it every time. Without it, `SimpleExpSmoothing` and `Holt` stop with an error in statsmodels
+0.15, and older versions take the start from the first two weeks alone. Here those two weeks would
+give Holt a starting slope of 148 units a week, when the series grew by about 15 units a week over the
+training years.
+:::
+
+Now look at what the first two models learned:
+
+```{python}
+print(f"SES    alpha {ses_fit.params['smoothing_level']:.2f}, "
+      f"level at the end of training {ses_fit.level.iloc[-1]:,.0f}")
+print(f"Holt   alpha {holt_fit.params['smoothing_level']:.2f}, "
+      f"level at the end of training {holt_fit.level.iloc[-1]:,.0f}, "
+      f"slope {holt_fit.trend.iloc[-1]:.0f} units a week")
+```
+
+An $\alpha$ of 0.62 means that each week the level closes 62% of the gap between what it was and what
+the store just sold. Assignment 1 asks you to explain this number to a demand planner, so try saying
+it in your own words now.
+
+---
+
+# Step 4 — Compare honestly
+
+```{python}
+tbl = (pd.DataFrame(results, index=["RMSE", "MAE"]).T
+         .sort_values("RMSE").round(0).astype(int))
+print(tbl.to_string())
+```
+
+**Stop before reading on:** which models beat the benchmark, and by how much? Was the winner the
+model you expected in Step 3?
+
+Score yourself against what you already wrote down. Scroll back to the RMSE number from Step 2 and
+the ordering from Step 3, and write two lines in a comment:
+
+```
+# guess ____, actual ____, off by ____
+# ordering: right / wrong — first model I misplaced was ____
+```
+
+Grading your own prediction in writing is the part that matters. It is what makes the next result
+inform you rather than just agree with you.
+
+---
+
+# Step 5 — Follow the trend for a year
+
+Holt beat the benchmark, but SES beat Holt by a wide margin. That is a puzzle, because this series
+grew through the training years, and Holt is SES with a slope added. Look at where Holt's forecast
+goes.
+
+```{python}
+fig, ax = plt.subplots(figsize=(11, 3.5))
+ax.plot(test.index, test.values, label="actual", lw=1.6)
+ax.plot(test.index, ses_fit.forecast(N_TEST), label="SES", ls="--")
+ax.plot(test.index, holt_fit.forecast(N_TEST), label="Holt (undamped)", ls="--")
+ax.set_ylabel("units / week"); ax.legend(); plt.tight_layout()
+
+rise = holt_fit.forecast(N_TEST).iloc[-1] - holt_fit.level.iloc[-1]
+print(f"Holt's forecast climbs {rise:,.0f} units in {N_TEST} weeks")
+print("One week ahead, in the training years:")
+for name, fit in [("SES", ses_fit), ("Holt", holt_fit)]:
+    print(f"  {name:5} RMSE {np.sqrt(fit.sse / len(train)):,.0f}")
+```
+
+One week ahead, the two models are equally good, because one week of slope is tiny next to a
+typical miss. A year ahead, 52 weeks of slope add up, and the store did not keep growing: sales in
+the test year stayed close to the level where training ended. The training errors could not have
+told you which model to trust. Holding out a year did.
+
+Lecture 1 warned that straight lines get unrealistic past about six periods. You are forecasting
+**52**.
+
+**Your turn:** refit Holt with a damped trend and add it to the table. One keyword argument.
+
+```{python}
+# ---- your turn: uncomment and fill in the one keyword argument ----
+# the missing argument is damped_trend=True
+# holt_damped = Holt(train, ___, initialization_method="estimated").fit()
+#
+# results["Holt (damped)"] = (rmse(test, holt_damped.forecast(N_TEST)),
+#                             mae(test, holt_damped.forecast(N_TEST)))
+#
+# print(pd.DataFrame(results, index=["RMSE", "MAE"]).T
+#         .sort_values("RMSE").round(0).astype(int).to_string())
+# print(f"estimated phi: {holt_damped.params['damping_trend']:.3f}")
+```
+
+Report the value of $\phi$, then check it against the range statsmodels searches, which is
+$0.8 \le \phi \le 0.995$. If yours sits exactly on 0.800 or 0.995, the optimizer stopped at the edge
+of that range: it wanted to go further than it was allowed. That is the bound talking, not an
+estimate. Which edge did you land on, and does that mean the training weeks asked for a lot of
+damping, or for almost none?
+
+Now compare the damped model's RMSE with Holt's and with SES's. How much of the gap between those two
+did damping close?
+
+---
+
+# Step 6 — Same store. Different aisle. Opposite answer.
+
+Change one word: `HOUSEHOLD` becomes `FOODS`. Same store, same code, same horizon.
+
+```{python}
+y2 = get_series("TX_1", "FOODS")
+train2, test2 = y2.iloc[:-N_TEST], y2.iloc[-N_TEST:]
+
+sn2 = y2.shift(52).iloc[-N_TEST:].values
+ses2 = SimpleExpSmoothing(train2, initialization_method="estimated").fit()
+
+print(f"TX_1 FOODS   seasonal naive RMSE {rmse(test2, sn2):,.0f}")
+print(f"TX_1 FOODS   SES            RMSE {rmse(test2, ses2.forecast(N_TEST)):,.0f}")
+```
+
+**Notice:** the ranking flips. On the household aisle, SES cut the benchmark's error by more than
+half. On the food aisle of the *same store*, the benchmark beats SES, and SES is about 13% worse.
+
+For TX_1 HOUSEHOLD the test year sits about **15% above** the year before it, so seasonal naive
+carries a stale level forward and loses badly. For TX_1 FOODS the level barely moves, about
+**1.5% down**, and last year is an excellent guess.
+
+So it is not the store, and it is not the method. It is whether the level moved.
+
+---
+
+# Start Assignment 1 from this code
+
+Assignment 1, Part 1 asks for these same steps on another series. Keep your copy of this lab, and
+carry these pieces over:
+
+- `rmse()` and `mae()`, and the seasonal naive line, from Step 2
+- the three model calls from Step 3, with `initialization_method="estimated"` in each
+- the comparison table from Step 4
+
+The series is what changes, so expect different numbers, and do not expect the same winner.
+
+---
+
+# One last question
+
+> You now have two series where the same comparison comes out differently. You are responsible
+> for all 30 series in this dataset, and you have to pick **one** approach to run in production
+> every month.
+>
+> What do you actually do, and what would you need to measure to decide? "Fit everything and
+> pick the winner per series" is an answer, but say what it costs you.

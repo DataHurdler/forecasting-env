@@ -13,6 +13,7 @@ Course website: <https://www.luozijun.com/forecasting-course/>
 | Folder | What it holds |
 |---|---|
 | `assignments/` | The twelve homework assignments, as `.qmd` files. Copy one out; do not edit it in place. |
+| `labs/` | The weekly labs, as `.qmd` files you can run. Do each one before its assignment. |
 | `data/processed/` | The prepared datasets every assignment reads. Already built for you. |
 | `scripts/` | Data preparation, and `check_my_submission.py` to run before you push. |
 | `submissions/` | Your work. One folder per assignment. |
