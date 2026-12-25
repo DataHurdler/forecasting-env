@@ -41,6 +41,7 @@ def check_shared_chat(qmd: pathlib.Path, text: str, html: list[pathlib.Path]) ->
     """The parts that a homework with a shared chat asks for."""
     problems = 0
     if CHAT_LINK.search(text): ok("found your ChatGPT share link")
+    elif re.search(r"I did not use ChatGPT", text.split("# Overview")[0]): ok("you say you did not use ChatGPT")
     else: bad("no ChatGPT share link — paste it on the 'My ChatGPT chat:' line at the top"); problems += 1
 
     if re.search(r'^author:\s*["\']?Add your name here', text, re.M):

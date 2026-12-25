@@ -1,6 +1,7 @@
 # Labs
 
-One lab for each lecture that has one, as a Quarto (`.qmd`) file you can run. The recording on Canvas
+One lab for each lecture that has one, as a Quarto (`.qmd`) file you can run. `Week00_basics.qmd` is the optional
+page on regression and testing, for anyone who wants it before Lecture 2. The recording on Canvas
 works through the same file, step by step.
 
 Do the lab before its assignment. Each lab builds code that the assignment needs, so you start the
