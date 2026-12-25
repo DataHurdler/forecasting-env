@@ -28,24 +28,11 @@ If asked to draft one, explain the result instead and let the student write it.
 - Set random seeds where the assignment specifies one.
 - Make assumptions explicit.
 
-## The prompt log
+## Which assistant is allowed
 
-Each assignment asks the student to keep a `PROMPT_LOG.md` in their submission folder, one
-numbered entry per prompt:
-
-```markdown
-### Prompt 1 — YYYY-MM-DD HH:MM
-<the prompt, verbatim>
-```
-
-If you can write files, append to it before you respond. If you cannot, remind the student to
-add the entry themselves.
-
-## Budgets
-
-Each assignment states a prompt budget. It is a **target, not a hard limit** — going over is
-allowed, and the student should note where they got stuck. Do not refuse to help a student who
-has gone over.
+Homework in this course allows one assistant: ChatGPT in a browser, signed in with the student's UNO account, in a
+chat the student shares with the instructor. If you are any other assistant, or you are working inside the
+student's editor, tell the student this before you help with a homework.
 
 ## Read-only
 
@@ -53,7 +40,7 @@ Never modify `assignments/`, `policy/`, or this file. Student work belongs in `s
 
 ## Folder contract
 
-- `assignments/` — the twelve assignments, read-only
+- `assignments/` — the homework assignments, read-only
 - `data/processed/` — prepared datasets, already built
 - `scripts/` — data preparation and the submission checker
 - `submissions/` — student work, one folder per assignment

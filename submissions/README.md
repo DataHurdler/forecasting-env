@@ -16,10 +16,8 @@ not find your work.
 
 ## Contents
 
-- the completed `.qmd`
+- the completed `.qmd`, with your ChatGPT chat's share link at the top
 - the rendered `.html` — **re-render after your last edit**
-- `PROMPT_LOG.md` — every prompt you sent, numbered, in order
-- `INITIAL_PROMPT.md` — the prompt you started your AI session with
 - `REPORT.md` — where the assignment asks for one
 
 Run `python scripts/check_my_submission.py` before you push. It checks all of the above.

@@ -1,6 +1,6 @@
 # ECON 8310 — Homework Repository
 
-Business Forecasting · University of Nebraska at Omaha · Fall 2026
+Business Forecasting · University of Nebraska at Omaha
 
 **New here? Read [STUDENT_QUICKSTART.md](STUDENT_QUICKSTART.md).**
 
@@ -15,22 +15,22 @@ Course website: <https://www.luozijun.com/forecasting-course/>
 | `assignments/` | The homework assignments, as `.qmd` files. Copy one out; do not edit it in place. |
 | `labs/` | The weekly labs, as `.qmd` files you can run. Do each one before its assignment. |
 | `data/processed/` | The prepared datasets every assignment reads. Already built for you. |
-| `scripts/` | Data preparation, and `check_my_submission.py` to run before you push. |
+| `scripts/` | Data preparation, and `check_my_submission.py` to run before you submit. |
 | `submissions/` | Your work. One folder per assignment. |
 | `policy/` | Prompt budgets and read-only paths. |
 | `QUARTO_GUIDE.md` | Setting up VS Code and Quarto, and how to work in a `.qmd`. **Start here.** |
-| `AI_POLICY.md` | How to use an AI assistant on this course. Read it once. |
+| `AI_POLICY.md` | How to use ChatGPT in this course. Read it once. |
 
 ---
 
 ## The short version
 
 1. Copy the assignment from `assignments/` into `submissions/<assignment>_<yourname>/`
-2. Send its **Initial Prompt** to your AI assistant; save it as `INITIAL_PROMPT.md`
-3. Do the work, keeping a `PROMPT_LOG.md` as you go
+2. Send its opening prompt to ChatGPT, in a new chat
+3. Do the work, and put the chat's share link at the top of your `.qmd`
 4. `quarto render` your `.qmd`
 5. `python scripts/check_my_submission.py`
-6. Commit and push — or upload through github.com if you prefer
+6. Upload your files to the Canvas assignment
 
 ---
 
@@ -41,15 +41,13 @@ Name your folder for the assignment exactly as the assignment names itself, then
 ```
 submissions/hw01_part1_jsmith/
 submissions/hw05_part2_jsmith/
-submissions/hw07_jsmith/
+submissions/hw06_part2_jsmith/
 ```
 
 Each submission folder should end up containing:
 
-- your completed `.qmd`
+- your completed `.qmd`, with your chat's share link at the top
 - the rendered `.html`
-- `PROMPT_LOG.md`
-- `INITIAL_PROMPT.md`
 - `REPORT.md`, where the assignment asks for one
 
 `check_my_submission.py` verifies all of this.

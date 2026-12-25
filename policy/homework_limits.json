@@ -1,5 +1,5 @@
 {
-  "_comment": "Prompt budgets for ECON 8310 (Fall 2026). Keys match the submission folder stem and the --homework argument to scripts/validate_submission.py. Budgets are TARGETS, not hard limits: going over is permitted and is reported as a note, not an error. See AI_POLICY.md.",
+  "_comment": "Prompt budgets for ECON 8310. Keys match the submission folder stem and the --homework argument to scripts/validate_submission.py. Going over can cost up to the five AI points. See AI_POLICY.md. The same budgets are in the course repository, in Homework/_ai_rules.yml, which writes them into each homework.",
   "default_max_prompts": 20,
   "count_initial_prompt_toward_limit": false,
   "require_commit_per_prompt": false,

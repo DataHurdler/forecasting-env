@@ -82,17 +82,19 @@ python scripts/prep_electricity.py   # hourly demand, Lecture 3
    submissions/hw01_part1_<yourname>/HW01_Part1_ETS.qmd
    ```
 
-   Use the exact assignment name for the folder prefix — `hw01_part1`, `hw05_part2`, and so on.
-   It is written at the top of each assignment.
+   Start the folder's name with the assignment's own name in small letters, such as `hw00`, `hw01_part1`, or
+   `hw05_part2`.
 
-2. Open the assignment and find **Initial Prompt for Your AI Assistant**. Send that block as the first
-   message to whichever AI assistant you are using. Save it as `INITIAL_PROMPT.md` in your folder.
+2. Open your copy, and put your name in the `author:` line.
 
-3. Work through the questions. Fill in the code chunks and write the answers.
+3. Read **AI Rules for This Homework**. Then start a new ChatGPT chat, signed in with your UNO account, and send
+   the block under **Opening Prompt** as your first message. Use that one chat for the whole homework.
 
-4. Keep a `PROMPT_LOG.md` in your folder as you go (see below).
+4. Work through the questions. Fill in the code cells and write the answers.
 
-5. Render it:
+5. Share the chat, and paste its link on the "My ChatGPT chat" line at the top of the file.
+
+6. Render it:
 
    ```bash
    quarto render submissions/hw01_part1_<yourname>/HW01_Part1_ETS.qmd
@@ -118,9 +120,7 @@ No arguments. It tells you what is missing. **The most common way to lose marks 
 | File | |
 |---|---|
 | `HWxx.html` | the rendered document — **self-contained**, so this one file carries all your code, output and figures |
-| `HWxx.qmd` | the source |
-| `PROMPT_LOG.md` | every prompt you sent, numbered |
-| `INITIAL_PROMPT.md` | the context prompt you started with |
+| `HWxx.qmd` | the source, with your chat's share link at the top |
 | `REPORT.md` | only where the assignment asks for one |
 
 Attach them individually, or zip the folder and upload that. Either is fine.
@@ -141,4 +141,4 @@ Two things follow:
 
 Keeping your own copy on GitHub is **optional and entirely up to you**. If you do it, **make the
 repository private** — a fork of a public repository is always public, and a public copy would put
-your work and your prompt log in front of the whole class.
+your work in front of the whole class.

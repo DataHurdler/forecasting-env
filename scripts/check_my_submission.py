@@ -37,7 +37,7 @@ def count_prompts(log: pathlib.Path) -> int | None:
     except Exception:
         return None
 
-def check_shared_chat(text: str, html: list[pathlib.Path]) -> int:
+def check_shared_chat(qmd: pathlib.Path, text: str, html: list[pathlib.Path]) -> int:
     """The parts that a homework with a shared chat asks for."""
     problems = 0
     if CHAT_LINK.search(text): ok("found your ChatGPT share link")
@@ -50,12 +50,16 @@ def check_shared_chat(text: str, html: list[pathlib.Path]) -> int:
     page = html[0].read_text(encoding="utf-8", errors="replace") if html else ""
     printed = re.findall(r'cell-output-stdout">\s*<pre><code>(.*?)</code>', page, re.S)
     key = [line for out in printed for line in out.splitlines() if line.startswith("KEY |")]
-    if html and not key:
+    if re.search(r"^#+ Key Numbers", text, re.M) and html and not key:
         bad("no Key Numbers in your .html — run the last cell and render again"); problems += 1
     for line in key:
         if "NOT FILLED IN" in line or "CHECK THIS VALUE" in line:
             bad(line); problems += 1
     if key and not problems: ok("Key Numbers are all filled in")
+
+    if re.search(r"^- \[[ xX]\].*REPORT\.md", text, re.M):
+        if (qmd.parent / "REPORT.md").exists(): ok("found REPORT.md")
+        else: bad("no REPORT.md — this homework asks for one"); problems += 1
     return problems
 
 def check(folder: pathlib.Path, buds: dict) -> int:
@@ -79,7 +83,7 @@ def check(folder: pathlib.Path, buds: dict) -> int:
 
     text = qmd[0].read_text(encoding="utf-8", errors="replace") if qmd else ""
     if CHAT_LINE in text:
-        return problems + check_shared_chat(text, html)
+        return problems + check_shared_chat(qmd[0], text, html)
 
     log = folder / "PROMPT_LOG.md"
     if log.exists():
