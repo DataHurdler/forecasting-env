@@ -1,6 +1,6 @@
 # Assignments
 
-The twelve homework assignments, as Quarto (`.qmd`) files.
+The homework assignments, as Quarto (`.qmd`) files. Start with `HW00_GettingStarted.qmd`.
 
 **Do not edit these in place.** Copy the one you are working on into your own submission folder:
 

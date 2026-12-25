@@ -15,6 +15,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SUBS = ROOT / "submissions"
 POLICY = ROOT / "policy" / "homework_limits.json"
 
+# A homework that opens with this line uses your shared chat as the prompt log.
+CHAT_LINE = "My ChatGPT chat:"
+CHAT_LINK = re.compile(r"https://(?:chatgpt\.com|chat\.openai\.com)/share/\S+")
+
 G, Y, R, B, X = "\033[32m", "\033[33m", "\033[31m", "\033[1m", "\033[0m"
 def ok(m):   print(f"  {G}ok{X}    {m}")
 def warn(m): print(f"  {Y}note{X}  {m}")
@@ -32,6 +36,27 @@ def count_prompts(log: pathlib.Path) -> int | None:
         return len(re.findall(r"^###\s+Prompt\s+\d+", log.read_text(encoding="utf-8"), re.M))
     except Exception:
         return None
+
+def check_shared_chat(text: str, html: list[pathlib.Path]) -> int:
+    """The parts that a homework with a shared chat asks for."""
+    problems = 0
+    if CHAT_LINK.search(text): ok("found your ChatGPT share link")
+    else: bad("no ChatGPT share link — paste it on the 'My ChatGPT chat:' line at the top"); problems += 1
+
+    if re.search(r'^author:\s*["\']?Add your name here', text, re.M):
+        bad("the author: line still says 'Add your name here'"); problems += 1
+
+    # the page's own code also contains these words, so look only at printed output
+    page = html[0].read_text(encoding="utf-8", errors="replace") if html else ""
+    printed = re.findall(r'cell-output-stdout">\s*<pre><code>(.*?)</code>', page, re.S)
+    key = [line for out in printed for line in out.splitlines() if line.startswith("KEY |")]
+    if html and not key:
+        bad("no Key Numbers in your .html — run the last cell and render again"); problems += 1
+    for line in key:
+        if "NOT FILLED IN" in line or "CHECK THIS VALUE" in line:
+            bad(line); problems += 1
+    if key and not problems: ok("Key Numbers are all filled in")
+    return problems
 
 def check(folder: pathlib.Path, buds: dict) -> int:
     print(f"\n{B}{folder.name}{X}")
@@ -51,6 +76,10 @@ def check(folder: pathlib.Path, buds: dict) -> int:
         problems += 1
     elif qmd and html:
         ok("your .html is newer than your .qmd")
+
+    text = qmd[0].read_text(encoding="utf-8", errors="replace") if qmd else ""
+    if CHAT_LINE in text:
+        return problems + check_shared_chat(text, html)
 
     log = folder / "PROMPT_LOG.md"
     if log.exists():

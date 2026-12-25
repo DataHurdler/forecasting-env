@@ -8,6 +8,9 @@
     "PROMPT_LOG.md"
   ],
   "homeworks": {
+    "hw00": {
+      "max_prompts": 3
+    },
     "hw01_part1": {
       "max_prompts": 4
     },
