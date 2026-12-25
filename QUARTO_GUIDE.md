@@ -13,15 +13,19 @@ You need three things. Budget twenty minutes the first time.
 
 ## 1. Python
 
-You need Python 3.10 or newer. Check what you have:
+You need Python 3.12, 3.13, or 3.14. PyMC, which we use in the Bayesian weeks, will not install on
+anything older. Python 3.15 is too new: pyGAM, which we use in Week 3, does not support it yet.
+Check what you have:
 
 ```bash
 python --version
 ```
 
-If that fails, try `python3 --version`. If neither works, install from
-<https://www.python.org/downloads/> — and on Windows, **tick "Add Python to PATH"** on the first
-screen of the installer. Missing that is the single most common Windows setup problem.
+If that fails, try `python3 --version`. If neither works, or yours is a version that does not fit,
+install Python 3.14 from <https://www.python.org/downloads/>. The large button at the top of that
+page offers 3.15, so scroll down to the list and choose 3.14. On Windows, **tick "Add Python to
+PATH"** on the first screen of the installer. Missing that is the single most common Windows setup
+problem.
 
 Then make an environment and install everything in one command:
 
@@ -45,6 +49,10 @@ is perfectly correct.
 without it — even though none of your code imports it.
 
 **macOS, before Week 5:** `brew install libomp`, once. Without it `import xgboost` fails.
+
+**A Mac with an Intel chip** (Apple menu → About This Mac) cannot run current PyTorch, which we use
+in Weeks 7 to 10. Everything else installs normally. Write to me before Week 7 and we will find you
+another way to run it.
 
 ## 2. Quarto
 
@@ -106,6 +114,43 @@ the whole folder. Both editors need to see the project to resolve data paths cor
 
 Open any assignment in `assignments/` and click **Render**. A preview should appear beside your
 code. If it does, you are set up.
+
+---
+
+## The versions this course uses
+
+The course materials and your computer will not have the same package versions, and they do not need
+to. The slides, the recordings, and the lab pages on the course site were made with the first column.
+`requirements.txt` asks for minimum versions, so your install gets newer ones. The second column is
+what it installed on December 24, 2026, on a Mac with Python 3.12.14. Yours may be newer still.
+
+| | Course materials | A new install on December 24, 2026 |
+|---|---:|---:|
+| Python | 3.12.14 | 3.12.14 |
+| statsmodels | 0.14.6 | 0.15.0 |
+| pandas | 3.0.5 | 3.1.2 |
+| NumPy | 2.4.6 | 2.5.5 |
+| SciPy | 1.16.3 | 1.16.3 |
+| Matplotlib | 3.11.1 | 3.11.2 |
+| scikit-learn | 1.9.0 | 1.10.0 |
+| Prophet | 1.4.0 | 1.6.0 |
+| pyGAM | 0.12.0 | 0.12.0 |
+| XGBoost | 3.4.1 | 3.5.0 |
+| PyTorch | 2.13.0 | 2.16.0 |
+| PyMC | 6.3.1 | 6.3.2 |
+| PyTensor | 3.3.8 | 3.3.8 |
+| ArviZ | 1.3.0 | 1.4.0 |
+| Jupyter | 1.1.1 | 1.1.1 |
+
+The course materials were rendered with Quarto 1.11.10. One lab page, Lab 11 Part 2, is older: it was
+made with Quarto 1.7.33 and PyTensor 3.3.0.
+
+Every lab in `labs/` runs on both. Labs 1 to 6 print the same results on both. The neural network labs and the
+Bayesian labs do not, because training and sampling are random, and those results move with the
+version and with the computer. Quote the numbers your own run prints.
+
+To see what you have, run `pip list`. If a lab stops with an error and one of your packages is newer
+than the second column, send me the error and the output of `pip list`.
 
 ---
 

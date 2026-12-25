@@ -29,12 +29,15 @@ git clone https://github.com/DataHurdler/forecasting-env.git
 Or open <https://github.com/DataHurdler/forecasting-env>, click the green **Code** button, and
 download the ZIP — then unzip it somewhere you will find again.
 
-**Set up Python.** You need Python 3.10 or newer and these packages:
+**Set up Python.** You need Python 3.12, 3.13, or 3.14 (3.15 does not work yet) and these packages:
 
 ```
 jupyter pandas numpy matplotlib statsmodels scikit-learn
 prophet pygam xgboost torch pymc arviz
 ```
+
+The course materials were made with different versions from the ones you will install. Both sets are
+listed in [QUARTO_GUIDE.md](QUARTO_GUIDE.md), under "The versions this course uses".
 
 `jupyter` is not optional — Quarto runs your Python through a Jupyter kernel, and rendering fails
 without it even though nothing in your code imports it.

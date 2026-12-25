@@ -1,4 +1,5 @@
 # ECON 8310 — everything the labs and assignments need.
+# Needs Python 3.12, 3.13, or 3.14. Python 3.15 does not work yet, because pygam does not support it.
 #
 #   python -m venv .venv
 #   source .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -7,8 +8,10 @@
 # MINIMUMS, NOT EXACT PINS, and that is deliberate. Exact versions would tie you to
 # one Python version and one operating system: a student on a newer Python would get
 # "no matching distribution" for a pinned torch and be stuck at nine in the evening.
-# These floors are the versions the course was built and tested against, so every API
-# the labs use exists. Anything newer is fine.
+# Every API the labs use exists at these versions.
+#
+# The course materials were made with different versions from the ones you will get. Both
+# sets are listed in QUARTO_GUIDE.md, under "The versions this course uses".
 #
 # You do not need identical versions to anyone else. Your numbers will differ from the
 # lecture's regardless — different seeds, different hardware, different thread counts —
@@ -31,8 +34,11 @@ pygam>=0.9              # Week 3
 xgboost>=2.1            # Week 5. macOS also needs: brew install libomp
 
 # --- Weeks 7-10, neural networks ---------------------------------------------------
-torch>=2.4              # CPU is fine; no GPU is needed anywhere in this course
+# CPU is fine; no GPU is needed anywhere in this course. PyTorch no longer supports Macs
+# with an Intel chip, so this line skips them and everything else still installs. If you
+# have one (Apple menu > About This Mac), write to me before Week 7.
+torch>=2.4; platform_system != "Darwin" or platform_machine != "x86_64"
 
-# --- Weeks 11-15, Bayesian ---------------------------------------------------------
-pymc>=5.16
-arviz>=0.19
+# --- the Bayesian weeks ------------------------------------------------------------
+pymc>=6.3.1             # this is what needs at least Python 3.12
+arviz>=1.3.0
