@@ -10,8 +10,7 @@ differ from this page, follow the homework. The final project has its own rule.
 
 ## The assistant you use
 
-Use **ChatGPT, signed in with your UNO account**. It is the only AI assistant allowed on homework. Every UNO
-student has it.
+Use **ChatGPT, signed in with your UNO account**. It is the only AI assistant allowed on homework.
 
 ChatGPT in a browser cannot see the files on your computer. Copy its code into your homework file, run it
 yourself, and paste back the output or the error. You do not need to upload the data. The opening prompt in each
